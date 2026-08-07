@@ -9,14 +9,21 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { Parallax } from "@/components/motion/Parallax";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
+import { Avatar } from "@/components/ui/Avatar";
 import { AnimatedCounter } from "@/components/motion/AnimatedCounter";
 
 export const metadata: Metadata = buildMetadata({
   title: "Our Story",
   description:
-    "Floral AI began with one crochet hook and a bunch of red roses that wouldn't wilt. The story behind the studio, the materials we use and why everything is still made by hand.",
+    "Floral AI is a family-run crochet studio founded by Pratima Samanta, with Bidyut Samanta as co-founder. The story behind the studio, the materials we use and why everything is still made by hand.",
   path: "/about",
-  keywords: ["about Floral AI", "handmade crochet studio India", "crochet artist story"],
+  keywords: [
+    "about Floral AI",
+    "handmade crochet studio India",
+    "crochet artist story",
+    "Pratima Samanta",
+    "Bidyut Samanta",
+  ],
 });
 
 const TIMELINE = [
@@ -116,8 +123,45 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Timeline */}
+      {/* The people */}
       <section className="container-page py-24">
+        <SectionHeading
+          eyebrow="Who we are"
+          title="Two people, one studio"
+          description="Floral AI is family-run. There's no team of makers behind the scenes — it really is just the two of us."
+          align="center"
+        />
+
+        <RevealGroup className="mx-auto mt-14 grid max-w-4xl gap-6 sm:grid-cols-2" stagger={0.12}>
+          {siteConfig.team.map((person) => (
+            <RevealItem
+              key={person.name}
+              className="group rounded-[var(--radius-card)] border border-border-soft bg-cream-100 p-8 text-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
+            >
+              <div className="flex justify-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
+                <Avatar
+                  name={person.name}
+                  image={person.image}
+                  accent={person.accent}
+                  size={104}
+                />
+              </div>
+
+              <h3 className="mt-5 font-display text-2xl text-ink-900">{person.name}</h3>
+              <p
+                className="mt-1 text-[11px] font-semibold uppercase tracking-[0.2em]"
+                style={{ color: person.accent }}
+              >
+                {person.role}
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-ink-500">{person.bio}</p>
+            </RevealItem>
+          ))}
+        </RevealGroup>
+      </section>
+
+      {/* Timeline */}
+      <section className="container-page border-t border-border-soft py-24">
         <SectionHeading eyebrow="How we got here" title="A short history" align="center" />
 
         <div className="relative mx-auto mt-16 max-w-3xl">

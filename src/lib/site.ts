@@ -29,6 +29,30 @@ export const siteConfig = {
     instagramHandle: "@floral.ai_ps",
   },
 
+  /**
+   * The people behind the studio.
+   *
+   * `image` stays null until real photography exists — <Avatar> falls back to
+   * a monogram. Drop files into `public/team/` and set the path here to switch
+   * a person over; nothing else needs changing.
+   */
+  team: [
+    {
+      name: "Pratima Samanta",
+      role: "Founder & Maker",
+      bio: "Pratima makes every piece that leaves the studio. Self-taught, and still working the same way she did on the first bouquet — one hook, one stitch at a time.",
+      image: null as string | null,
+      accent: "#c92a43",
+    },
+    {
+      name: "Bidyut Samanta",
+      role: "Co-founder",
+      bio: "Bidyut looks after everything that isn't yarn — the shop, wholesale accounts, orders and getting parcels out of the door on time.",
+      image: null as string | null,
+      accent: "#4e7540",
+    },
+  ],
+
   /** Order values below this add a flat shipping fee. */
   freeShippingThreshold: 1499,
   flatShippingFee: 79,

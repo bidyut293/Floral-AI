@@ -77,6 +77,11 @@ export function organizationSchema() {
     description: siteConfig.description,
     email: siteConfig.contact.email,
     sameAs: [siteConfig.social.instagram],
+    founder: siteConfig.team.map((person) => ({
+      "@type": "Person",
+      name: person.name,
+      jobTitle: person.role,
+    })),
     address: {
       "@type": "PostalAddress",
       addressCountry: siteConfig.contact.address.countryCode,

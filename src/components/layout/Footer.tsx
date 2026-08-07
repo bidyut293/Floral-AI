@@ -133,8 +133,11 @@ export function Footer() {
           <p>
             © {year} {siteConfig.legalName}. All rights reserved.
           </p>
-          <p className="flex items-center gap-1.5">
-            Made by hand
+          <p className="flex flex-wrap items-center gap-1.5">
+            Made by hand by{" "}
+            <Link href="/about" className="link-underline text-cream-200/75">
+              {siteConfig.team.map((person) => person.name.split(" ")[0]).join(" & ")}
+            </Link>
             <span className="text-rose-400" aria-hidden="true">
               ✿
             </span>
