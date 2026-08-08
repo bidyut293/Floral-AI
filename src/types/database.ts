@@ -23,6 +23,16 @@ export type PaymentMethod = "card" | "upi" | "netbanking" | "wallet" | "cod";
 export type EnquiryStatus = "new" | "contacted" | "quoted" | "won" | "closed";
 export type UserRole = "customer" | "wholesale" | "admin";
 
+export type ApplicationTrack = "work" | "learn";
+export type ApplicationStatus =
+  | "new"
+  | "reviewing"
+  | "shortlisted"
+  | "accepted"
+  | "declined"
+  | "withdrawn";
+export type SkillLevel = "none" | "beginner" | "intermediate" | "advanced";
+
 export interface ShippingAddress {
   fullName: string;
   phone: string;
@@ -275,6 +285,47 @@ export interface Database {
         Relationships: [];
       };
 
+      applications: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          track: ApplicationTrack;
+          full_name: string;
+          email: string;
+          phone: string;
+          city: string | null;
+          country: string;
+          option_slug: string;
+          skill: SkillLevel;
+          availability: string | null;
+          portfolio_url: string | null;
+          message: string | null;
+          status: ApplicationStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string | null;
+          track: ApplicationTrack;
+          full_name: string;
+          email: string;
+          phone: string;
+          city?: string | null;
+          country?: string;
+          option_slug: string;
+          skill?: SkillLevel;
+          availability?: string | null;
+          portfolio_url?: string | null;
+          message?: string | null;
+          status?: ApplicationStatus;
+        };
+        Update: {
+          status?: ApplicationStatus;
+        };
+        Relationships: [];
+      };
+
       reviews: {
         Row: {
           id: string;
@@ -320,6 +371,9 @@ export interface Database {
       payment_method: PaymentMethod;
       enquiry_status: EnquiryStatus;
       user_role: UserRole;
+      application_track: ApplicationTrack;
+      application_status: ApplicationStatus;
+      skill_level: SkillLevel;
     };
 
     CompositeTypes: { [_ in never]: never };

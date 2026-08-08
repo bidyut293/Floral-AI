@@ -107,7 +107,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         <Providers>
           <Navbar isAuthenticated={Boolean(user)} />
-          <main id="main" className="pt-[72px]">
+          {/* --header-h is kept in sync by the Navbar as the offers bar opens
+              and closes; 72px is the bar-less fallback. */}
+          <main id="main" style={{ paddingTop: "var(--header-h, 72px)" }}>
             {children}
           </main>
           <Footer />

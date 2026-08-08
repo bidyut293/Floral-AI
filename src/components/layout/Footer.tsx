@@ -19,19 +19,28 @@ const columns = [
     ],
   },
   {
+    heading: "Explore",
+    links: [
+      { href: "/try-on", label: "Virtual try-on" },
+      { href: "/watch", label: "Watch & learn" },
+      { href: "/how-we-make", label: "How we make it" },
+      { href: "/join", label: "Work with us" },
+      { href: "/join?track=learn", label: "Crochet workshops" },
+    ],
+  },
+  {
     heading: "Company",
     links: [
       { href: "/about", label: "Our story" },
-      { href: "/how-we-make", label: "How we make it" },
       { href: "/wholesale", label: "Wholesale & bulk" },
       { href: "/contact", label: "Contact us" },
+      { href: "/faq", label: "FAQ" },
     ],
   },
   {
     heading: "Help",
     links: [
       { href: "/shipping-returns", label: "Shipping & returns" },
-      { href: "/faq", label: "FAQ" },
       { href: "/account/orders", label: "Track your order" },
       { href: "/privacy", label: "Privacy policy" },
     ],
@@ -103,7 +112,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="grid gap-8 sm:grid-cols-3">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {columns.map((column) => (
               <nav key={column.heading} aria-labelledby={`footer-${column.heading}`}>
                 <h2

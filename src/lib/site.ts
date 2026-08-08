@@ -62,10 +62,16 @@ export const siteConfig = {
 
 export type SiteConfig = typeof siteConfig;
 
+/**
+ * Primary navigation. Capped at six — past that the bar stops being scannable
+ * and starts being a list. Story, contact and help pages live in the footer
+ * and the shop mega-menu instead.
+ */
 export const navLinks = [
-  { href: "/shop", label: "Shop" },
-  { href: "/how-we-make", label: "How We Make" },
-  { href: "/wholesale", label: "Wholesale" },
-  { href: "/about", label: "Our Story" },
-  { href: "/contact", label: "Contact" },
+  { href: "/shop", label: "Shop", badge: null },
+  { href: "/try-on", label: "Try On", badge: "New" },
+  { href: "/how-we-make", label: "How We Make", badge: null },
+  { href: "/watch", label: "Watch", badge: null },
+  { href: "/wholesale", label: "Wholesale", badge: null },
+  { href: "/join", label: "Join Us", badge: null },
 ] as const;

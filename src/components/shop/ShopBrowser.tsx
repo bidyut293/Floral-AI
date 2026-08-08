@@ -2,7 +2,8 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { LayoutGrid, Rows3, Search, SlidersHorizontal, X } from "lucide-react";
+import { Camera, LayoutGrid, Rows3, Search, SlidersHorizontal, X } from "lucide-react";
+import { VisualSearch } from "./VisualSearch";
 import { categories } from "@/lib/data/categories";
 import { priceBounds } from "@/lib/data/products";
 import { cn, formatPrice } from "@/lib/utils";
@@ -34,6 +35,7 @@ export function ShopBrowser({ products, lockedCategory }: ShopBrowserProps) {
   const [sort, setSort] = useState<SortKey>("featured");
   const [dense, setDense] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [visualOpen, setVisualOpen] = useState(false);
 
   // Keeps typing responsive on large catalogues — the grid re-filters at a
   // lower priority than the keystroke.
@@ -212,8 +214,19 @@ export function ShopBrowser({ products, lockedCategory }: ShopBrowserProps) {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search roses, keychains, scarves…"
-              className="h-11 w-full rounded-full border border-border-soft bg-cream-100 pl-11 pr-4 text-sm text-ink-800 placeholder:text-ink-400 transition-[border-color,background-color] duration-300 focus:border-rose-400 focus:bg-cream-50 focus:outline-none focus:ring-4 focus:ring-rose-500/10"
+              className="h-11 w-full rounded-full border border-border-soft bg-cream-100 pl-11 pr-14 text-sm text-ink-800 placeholder:text-ink-400 transition-[border-color,background-color] duration-300 focus:border-rose-400 focus:bg-cream-50 focus:outline-none focus:ring-4 focus:ring-rose-500/10"
             />
+
+            {/* Search by photo lives inside the field, where people look for it. */}
+            <button
+              type="button"
+              onClick={() => setVisualOpen(true)}
+              aria-label="Search by photo"
+              title="Search by photo"
+              className="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-ink-800 text-cream-50 transition-all duration-300 hover:bg-rose-500 hover:scale-105"
+            >
+              <Camera className="size-4" aria-hidden="true" />
+            </button>
           </div>
 
           <button
@@ -332,6 +345,8 @@ export function ShopBrowser({ products, lockedCategory }: ShopBrowserProps) {
           </motion.div>
         )}
       </div>
+
+      <VisualSearch open={visualOpen} onClose={() => setVisualOpen(false)} />
 
       {/* Mobile filter sheet */}
       <AnimatePresence>

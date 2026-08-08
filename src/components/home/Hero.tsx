@@ -89,7 +89,7 @@ export function Hero() {
   return (
     <section
       ref={ref}
-      className="relative flex min-h-[calc(100dvh-72px)] items-center overflow-hidden py-20"
+      className="relative flex min-h-[calc(100dvh-var(--header-h,72px))] items-center overflow-hidden py-20"
       aria-labelledby="hero-heading"
     >
       {/* Ambient background */}

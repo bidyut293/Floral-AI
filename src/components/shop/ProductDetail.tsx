@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  ArrowRight,
   Check,
   Heart,
   Minus,
@@ -11,6 +12,7 @@ import {
   Plus,
   RefreshCw,
   Ruler,
+  ScanFace,
   ShieldCheck,
   Star,
   Truck,
@@ -363,8 +365,28 @@ export function ProductDetail({ product, category }: { product: Product; categor
           </button>
         </div>
 
+        {/* Try-on */}
+        <Link
+          href={`/try-on?product=${product.slug}`}
+          className="group mt-4 flex items-center gap-3 rounded-2xl border border-dashed border-rose-300 bg-rose-50/50 px-5 py-4 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-rose-400 hover:bg-rose-50"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-rose-500 text-cream-50 transition-transform duration-500 group-hover:scale-105">
+            <ScanFace className="size-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium text-ink-800">See it on you first</span>
+            <span className="mt-0.5 block text-xs text-ink-500">
+              Add a photo and we&rsquo;ll place it for you — nothing leaves your device.
+            </span>
+          </span>
+          <ArrowRight
+            className="size-4 shrink-0 text-rose-500 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1"
+            aria-hidden="true"
+          />
+        </Link>
+
         {/* Reassurance */}
-        <ul className="mt-6 grid gap-3 rounded-2xl bg-cream-100 p-5 sm:grid-cols-2">
+        <ul className="mt-4 grid gap-3 rounded-2xl bg-cream-100 p-5 sm:grid-cols-2">
           {[
             { icon: Truck, text: `Free shipping over ${formatPrice(siteConfig.freeShippingThreshold)}` },
             { icon: Package, text: "Gift wrapped at no extra cost" },

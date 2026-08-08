@@ -39,6 +39,9 @@ Copy `.env.example` to `.env.local` and fill in what you need.
 | `SUPABASE_SERVICE_ROLE_KEY` | for guest orders | Server-only. Writes orders that have no signed-in user |
 | `NEXT_PUBLIC_PAYMENTS_MODE` | no | `mock` (default) or `live` |
 
+Run **both** migrations in `supabase/migrations/` in order — `0001_init.sql`
+then `0002_applications.sql`.
+
 Anything unset degrades to a clearly-labelled demo mode rather than throwing —
 `src/lib/env.ts` is the single place that decides this.
 
@@ -181,6 +184,55 @@ in a visually-hidden element so screen readers don't read them letter by letter.
 
 ---
 
+## Feature notes
+
+### Offers bar
+`src/lib/data/promotions.ts` drives the rotating bar above the header. Add or
+remove entries there; anything with a past `expiresAt` disappears on its own.
+Dismissal is remembered per *set of offers*, so closing it hides it for good but
+publishing a new offer brings it back.
+
+### Search by photo
+Upload any image on `/shop` (camera button in the search field) and we rank
+products by perceptual colour similarity. The image is quantised on a canvas and
+converted to CIE L\*a\*b\*, then matched against each product's artwork palette
+(weighted 0.72) and its available variants (0.28) — see `src/lib/visual-search.ts`.
+
+This is **colour matching, not object recognition**, and the UI says so. The
+photo is read in the browser and never uploaded.
+
+### Virtual try-on
+`/try-on`, or the button on any product page. Upload a photo or use the camera,
+and the piece is composited onto you.
+
+- Face detection uses MediaPipe FaceLandmarker, dynamically imported and loaded
+  from a CDN on first use. **Every failure path falls back to manual placement** —
+  offline, CDN blocked, no face found, unsupported browser.
+- Placement is derived from category in `src/lib/tryon/placement.ts` (hair clips
+  by the hairline, scarves at the neck, bouquets held at chest height), with
+  per-product overrides. Adding a product needs no try-on data.
+- The overlay is the product's artwork rendered in `cutout` mode — transparent
+  background, no stem or wrap. See the `cutout` prop on `CrochetArt`.
+- The photo never leaves the device; "Save this look" composites locally.
+
+### Watch
+`/watch` embeds crochet videos **by other creators**, each credited with a link
+to their channel, and the page states plainly that they aren't ours. Every ID was
+verified against YouTube's oEmbed endpoint. Embeds are lazy — a thumbnail until
+clicked, then `youtube-nocookie` — so no YouTube JS or cookies load for visitors
+who don't press play.
+
+Replace with your own footage by editing `src/lib/data/watch.ts`, or fill in the
+`src` fields in `src/lib/data/process.ts` for the studio films.
+
+### Join & learn
+`/join` handles both "work with us" (freelance makers, workshop assistants,
+packing, content) and "learn with us" (four workshops). Roles and workshops live
+in `src/lib/data/join.ts`; applications go to the `applications` table created by
+`supabase/migrations/0002_applications.sql`.
+
+---
+
 ## Notes for whoever picks this up next
 
 - `src/lib/pricing.ts` has **no** `"use client"` directive on purpose — the
@@ -194,6 +246,15 @@ in a visually-hidden element so screen readers don't read them letter by letter.
 - `CrochetArt` rounds all coordinates to 2dp — `Math.cos`/`Math.sin` can differ
   in the last digit between the SSR and browser engines, which React reports as
   a hydration mismatch.
+- The announcement bar renders client-side only (it reads localStorage to know
+  if it was dismissed). That's deliberate — rendering it on the server would
+  guarantee a hydration mismatch.
+- Visual search scores use an exponential falloff, not a linear one. A linear
+  map saturated every product at "100% match", which looked confident and told
+  the customer nothing.
+- Face detection in the try-on studio must never be load-bearing. It's wrapped
+  so that every failure resolves to `null` and the UI switches to manual
+  placement.
 
 ---
 

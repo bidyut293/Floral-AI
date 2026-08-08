@@ -3,6 +3,7 @@
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabase/server";
 import { echoValues, fail, logError, ok, toUserMessage, type ActionResult } from "@/lib/errors";
 import {
+  applicationSchema,
   contactSchema,
   fieldErrorsFrom,
   newsletterSchema,
@@ -168,6 +169,91 @@ export async function submitWholesaleAction(
     message:
       "Enquiry received. We'll come back with a quote and lead times within two working days.",
   });
+}
+
+/**
+ * Applications from /join — both "work with us" and "learn with us".
+ *
+ * Same posture as the other public forms: validated server-side, written under
+ * an insert-only RLS policy, and honest about demo mode when there's no DB.
+ */
+export async function submitApplicationAction(
+  _prev: ActionResult<{ message: string }> | null,
+  formData: FormData,
+): Promise<ActionResult<{ message: string }>> {
+  const submitted = echoValues(formData);
+
+  const parsed = applicationSchema.safeParse({
+    track: formData.get("track"),
+    fullName: formData.get("fullName"),
+    email: formData.get("email"),
+    phone: formData.get("phone"),
+    city: formData.get("city"),
+    country: formData.get("country") || "India",
+    optionSlug: formData.get("optionSlug"),
+    skill: formData.get("skill") || "none",
+    availability: formData.get("availability"),
+    portfolioUrl: formData.get("portfolioUrl"),
+    message: formData.get("message"),
+    website: formData.get("website"),
+  });
+
+  if (!parsed.success) {
+    return fail("Please check the fields below.", fieldErrorsFrom(parsed.error), submitted);
+  }
+
+  // Honeypot tripped — look successful so bots learn nothing.
+  if (parsed.data.website) {
+    return ok({ message: "Thanks — we'll be in touch soon." });
+  }
+
+  const isWork = parsed.data.track === "work";
+  const successMessage = isWork
+    ? "Application received. We read every one ourselves and reply within a week, either way."
+    : "You're on the list. We'll email you the next available dates and how to pay.";
+
+  if (!isSupabaseConfigured) {
+    return ok({
+      message: demoModeNotice(
+        isWork ? "Your application would have reached us." : "Your booking would have reached us.",
+      ),
+    });
+  }
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return ok({ message: demoModeNotice("Your application would have reached us.") });
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { error } = await supabase.from("applications").insert({
+    user_id: user?.id ?? null,
+    track: parsed.data.track,
+    full_name: parsed.data.fullName,
+    email: parsed.data.email,
+    phone: parsed.data.phone,
+    city: parsed.data.city || null,
+    country: parsed.data.country,
+    option_slug: parsed.data.optionSlug,
+    skill: parsed.data.skill,
+    availability: parsed.data.availability || null,
+    portfolio_url: parsed.data.portfolioUrl || null,
+    message: parsed.data.message || null,
+  });
+
+  if (error) {
+    logError("marketing.application", error, { track: parsed.data.track });
+    return fail(
+      toUserMessage(error, "We couldn't submit that. Please email us directly instead."),
+      undefined,
+      submitted,
+    );
+  }
+
+  return ok({ message: successMessage });
 }
 
 /** Used by the admin-facing pieces; kept here so all enquiry logic lives together. */

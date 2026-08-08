@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
@@ -11,7 +11,11 @@ import { categories } from "@/lib/data/categories";
 import { useCartStore, cartCount } from "@/lib/store/cart";
 import { CrochetArt } from "@/components/art/CrochetArt";
 import { Magnetic } from "@/components/motion/Magnetic";
+import { AnnouncementBar } from "./AnnouncementBar";
 import { Logo } from "./Logo";
+
+const NAV_HEIGHT = 72;
+const BAR_HEIGHT = 40;
 
 export function Navbar({ isAuthenticated }: { isAuthenticated: boolean }) {
   const pathname = usePathname();
@@ -21,6 +25,18 @@ export function Navbar({ isAuthenticated }: { isAuthenticated: boolean }) {
   const [hidden, setHidden] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [barVisible, setBarVisible] = useState(false);
+
+  // The page's top padding lives in a CSS variable so it can follow the
+  // announcement bar opening and closing without the layout needing to be a
+  // Client Component.
+  const handleBarVisibility = useCallback((visible: boolean) => {
+    setBarVisible(visible);
+    document.documentElement.style.setProperty(
+      "--header-h",
+      `${NAV_HEIGHT + (visible ? BAR_HEIGHT : 0)}px`,
+    );
+  }, []);
 
   const lines = useCartStore((state) => state.lines);
   const hasHydrated = useCartStore((state) => state.hasHydrated);
@@ -66,8 +82,9 @@ export function Navbar({ isAuthenticated }: { isAuthenticated: boolean }) {
   return (
     <>
       <motion.header
-        initial={{ y: -100 }}
-        animate={{ y: hidden ? -110 : 0 }}
+        initial={{ y: "-100%" }}
+        // Percentage, not px: the header's height changes with the bar.
+        animate={{ y: hidden ? "-100%" : 0 }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-500",
@@ -76,6 +93,8 @@ export function Navbar({ isAuthenticated }: { isAuthenticated: boolean }) {
             : "border-b border-transparent bg-transparent",
         )}
       >
+        <AnnouncementBar onVisibilityChange={handleBarVisibility} />
+
         <nav className="container-page flex h-[72px] items-center justify-between gap-4" aria-label="Main">
           <Logo />
 
@@ -93,11 +112,16 @@ export function Navbar({ isAuthenticated }: { isAuthenticated: boolean }) {
                     href={link.href}
                     aria-expanded={isShop ? shopOpen : undefined}
                     className={cn(
-                      "relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300",
+                      "relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-300",
                       isActive(link.href) ? "text-rose-600" : "text-ink-600 hover:text-ink-900",
                     )}
                   >
                     {link.label}
+                    {link.badge && (
+                      <span className="ml-1.5 rounded-full bg-rose-500 px-1.5 py-0.5 align-middle text-[9px] font-semibold uppercase tracking-wide text-cream-50">
+                        {link.badge}
+                      </span>
+                    )}
                     {isActive(link.href) && (
                       <motion.span
                         layoutId="nav-active"
@@ -209,20 +233,37 @@ export function Navbar({ isAuthenticated }: { isAuthenticated: boolean }) {
                   ))}
                 </div>
 
-                <div className="rounded-2xl bg-gradient-to-br from-rose-50 to-cream-200 p-6">
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-rose-600">Buying in bulk?</p>
-                  <p className="mt-2 font-display text-xl text-ink-800">
-                    Wholesale pricing from 10 units
-                  </p>
-                  <p className="mt-2 text-sm text-ink-500">
-                    Tiered rates for boutiques, event planners and corporate gifting.
-                  </p>
-                  <Link
-                    href="/wholesale"
-                    className="link-underline mt-4 inline-block text-sm font-medium text-rose-600"
-                  >
-                    Request a quote
-                  </Link>
+                <div className="flex flex-col gap-4">
+                  <div className="rounded-2xl bg-gradient-to-br from-rose-50 to-cream-200 p-6">
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-rose-600">
+                      Buying in bulk?
+                    </p>
+                    <p className="mt-2 font-display text-xl text-ink-800">
+                      Wholesale pricing from 10 units
+                    </p>
+                    <p className="mt-2 text-sm text-ink-500">
+                      Tiered rates for boutiques, event planners and corporate gifting.
+                    </p>
+                    <Link
+                      href="/wholesale"
+                      className="link-underline mt-4 inline-block text-sm font-medium text-rose-600"
+                    >
+                      Request a quote
+                    </Link>
+                  </div>
+
+                  {/* Secondary pages that don't earn a slot in the main bar. */}
+                  <div className="flex flex-wrap gap-x-5 gap-y-2 px-1 text-xs text-ink-500">
+                    <Link href="/about" className="link-underline hover:text-rose-600">
+                      Our story
+                    </Link>
+                    <Link href="/contact" className="link-underline hover:text-rose-600">
+                      Contact
+                    </Link>
+                    <Link href="/faq" className="link-underline hover:text-rose-600">
+                      FAQ
+                    </Link>
+                  </div>
                 </div>
               </div>
             </motion.div>
@@ -279,11 +320,16 @@ export function Navbar({ isAuthenticated }: { isAuthenticated: boolean }) {
                       <Link
                         href={link.href}
                         className={cn(
-                          "block rounded-xl px-4 py-3 font-display text-2xl transition-colors",
+                          "flex items-center gap-2.5 rounded-xl px-4 py-3 font-display text-2xl transition-colors",
                           isActive(link.href) ? "text-rose-600" : "text-ink-800 hover:bg-cream-200",
                         )}
                       >
                         {link.label}
+                        {link.badge && (
+                          <span className="rounded-full bg-rose-500 px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wide text-cream-50">
+                            {link.badge}
+                          </span>
+                        )}
                       </Link>
                     </motion.li>
                   ))}

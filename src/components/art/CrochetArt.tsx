@@ -20,6 +20,11 @@ interface CrochetArtProps {
   className?: string;
   /** Decorative by default; pass a label when the art is the only content. */
   label?: string;
+  /**
+   * Draws only the wearable part of the piece on a transparent background,
+   * for compositing onto a photo in the try-on studio.
+   */
+  cutout?: boolean;
 }
 
 const VIEW_W = 400;
@@ -699,11 +704,179 @@ function renderScene(kind: ArtKind, palette: ProductArt["palette"], random: () =
   }
 }
 
-export function CrochetArt({ art, seed, className, label }: CrochetArtProps) {
+/**
+ * "Cutout" scene: just the wearable part of the piece, centred, with no stem,
+ * wrap or background.
+ *
+ * The full scenes are composed for a portrait product card — a rose on a 30cm
+ * stem, a bouquet in its cone. Compositing that onto someone's head in the
+ * try-on studio looks absurd, so each kind gets a compact version anchored at
+ * the centre of the viewBox instead.
+ */
+function renderCutout(kind: ArtKind, palette: ProductArt["palette"], random: () => number) {
+  const [bloom, deep, leaf] = palette;
+  const cx = VIEW_W / 2;
+  const cy = VIEW_H / 2;
+
+  switch (kind) {
+    case "rose-single":
+    case "rose-bouquet":
+    case "potted":
+      return (
+        <g>
+          <RoseHead cx={cx} cy={cy} radius={150} bloom={bloom} deep={deep} rotation={random() * 40} />
+        </g>
+      );
+
+    case "sunflower":
+      return (
+        <g>
+          {Array.from({ length: 10 }, (_, i) => (
+            <path key={`b${i}`} d={petalPath(cx, cy, 36 * i + 18, 178, 19)} fill={deep} />
+          ))}
+          {Array.from({ length: 10 }, (_, i) => (
+            <path key={`f${i}`} d={petalPath(cx, cy, 36 * i, 156, 22)} fill={bloom} />
+          ))}
+          <circle cx={cx} cy={cy} r={70} fill="#4a3b31" />
+          {Array.from({ length: 12 }, (_, i) => {
+            const p = polar(cx, cy, i < 6 ? 26 : 48, (360 / 6) * (i % 6) + (i < 6 ? 0 : 30));
+            return <circle key={i} cx={p.x} cy={p.y} r={8} fill="rgba(255,255,255,0.16)" />;
+          })}
+        </g>
+      );
+
+    case "daisy":
+      return (
+        <g>
+          {Array.from({ length: 12 }, (_, i) => (
+            <path
+              key={i}
+              d={petalPath(cx, cy, 30 * i, 165, 15)}
+              fill={bloom}
+              stroke="rgba(74,59,49,0.12)"
+              strokeWidth={1.5}
+            />
+          ))}
+          <circle cx={cx} cy={cy} r={54} fill={deep} />
+        </g>
+      );
+
+    case "tulip":
+      return (
+        <g transform={`translate(0 ${cy - 172})`}>
+          <path
+            d="M 138 176 Q 138 108 200 84 Q 262 108 262 176 Q 262 244 200 260 Q 138 244 138 176 Z"
+            fill={deep}
+            transform="translate(0 88) scale(1 1.35)"
+          />
+          <path
+            d="M 162 168 Q 162 112 200 92 Q 238 112 238 168 Q 238 232 200 246 Q 162 232 162 168 Z"
+            fill={bloom}
+            transform="translate(0 88) scale(1 1.35)"
+          />
+        </g>
+      );
+
+    case "lavender":
+      // Bag charm: two sprigs and the leaf bow, no long stems.
+      return (
+        <g transform={`translate(0 ${cy - 250})`}>
+          {[170, 230].map((x, sprigIndex) => (
+            <g key={x}>
+              <path d={`M ${x} 150 L ${x} 330`} stroke={leaf} strokeWidth={7} strokeLinecap="round" />
+              {Array.from({ length: 8 }, (_, row) => {
+                const y = 160 + row * 22;
+                return (
+                  <g key={row}>
+                    <circle cx={x - 14} cy={y} r={10} fill={row % 2 ? bloom : deep} />
+                    <circle cx={x + 14} cy={y} r={10} fill={row % 2 ? deep : bloom} />
+                    <circle cx={x} cy={y + 10} r={10.5} fill={sprigIndex ? deep : bloom} />
+                  </g>
+                );
+              })}
+            </g>
+          ))}
+          <path
+            d="M 200 130 Q 150 100 146 138 Q 150 176 200 144 Q 250 176 254 138 Q 250 100 200 130 Z"
+            fill={leaf}
+          />
+          <circle cx={200} cy={137} r={14} fill={leaf} />
+        </g>
+      );
+
+    case "heart":
+      return (
+        <g transform={`translate(0 ${cy - 240})`}>
+          <path
+            d="M 200 430 C 84 344 56 268 76 208 C 96 148 176 132 200 196 C 224 132 304 148 324 208 C 344 268 316 344 200 430 Z"
+            fill={bloom}
+          />
+          <RoseHead cx={200} cy={266} radius={62} bloom={deep} deep={bloom} />
+        </g>
+      );
+
+    case "leafy-sprig":
+      return (
+        <g>
+          {Array.from({ length: 7 }, (_, i) => (
+            <Leaf
+              key={i}
+              x={cx}
+              y={cy - 120 + i * 40}
+              angle={i % 2 === 0 ? 196 : -16}
+              size={70 - i * 3}
+              color={i % 2 === 0 ? bloom : deep}
+              vein="#ffffff"
+            />
+          ))}
+        </g>
+      );
+
+    case "stripes": {
+      // Scarf: a soft band that can sit across the neck/shoulders.
+      const bands = 6;
+      const bandHeight = 26;
+      const top = cy - (bands * bandHeight) / 2;
+      return (
+        <g>
+          {Array.from({ length: bands }, (_, i) => (
+            <rect
+              key={i}
+              x={20}
+              y={top + i * bandHeight}
+              width={VIEW_W - 40}
+              height={bandHeight}
+              rx={i === 0 || i === bands - 1 ? 12 : 0}
+              fill={i % 2 === 0 ? bloom : deep}
+            />
+          ))}
+          {Array.from({ length: bands * 3 }, (_, i) => (
+            <line
+              key={`r${i}`}
+              x1={20}
+              y1={top + i * (bandHeight / 3) + 4}
+              x2={VIEW_W - 20}
+              y2={top + i * (bandHeight / 3) + 4}
+              stroke="rgba(74,59,49,0.12)"
+              strokeWidth={2}
+            />
+          ))}
+        </g>
+      );
+    }
+
+    case "granny-square":
+    case "doily":
+    default:
+      return renderScene(kind, palette, random);
+  }
+}
+
+export function CrochetArt({ art, seed, className, label, cutout = false }: CrochetArtProps) {
   const seedNumber = hashString(seed);
   const random = makeRandom(seedNumber);
   // Unique per instance so multiple illustrations on a page don't share filters.
-  const uid = `art-${seedNumber.toString(36)}`;
+  const uid = `art-${seedNumber.toString(36)}${cutout ? "-cut" : ""}`;
 
   return (
     <svg
@@ -756,27 +929,42 @@ export function CrochetArt({ art, seed, className, label }: CrochetArtProps) {
         </clipPath>
       </defs>
 
-      <g clipPath={`url(#${uid}-clip)`}>
-        <rect x="0" y="0" width={VIEW_W} height={VIEW_H} fill="var(--color-cream-100, #faf4e9)" />
-        <g filter={`url(#${uid}-wobble)`}>{renderScene(art.kind, art.palette, random)}</g>
-        {/* Stitch texture + soft vignette to tie it together */}
-        <rect
-          x="0"
-          y="0"
-          width={VIEW_W}
-          height={VIEW_H}
-          fill={`url(#${uid}-stitch)`}
-          opacity={0.26}
-          style={{ mixBlendMode: "overlay" }}
-        />
-        <rect
-          x="0"
-          y="0"
-          width={VIEW_W}
-          height={VIEW_H}
-          fill={`url(#${uid}-vignette)`}
-          style={{ mixBlendMode: "soft-light" }}
-        />
+      <g clipPath={cutout ? undefined : `url(#${uid}-clip)`}>
+        {/* Cutout mode leaves the canvas transparent so the piece can be
+            composited onto a photo in the try-on studio. */}
+        {!cutout && (
+          <rect x="0" y="0" width={VIEW_W} height={VIEW_H} fill="var(--color-cream-100, #faf4e9)" />
+        )}
+
+        <g filter={`url(#${uid}-wobble)`}>
+          {cutout
+            ? renderCutout(art.kind, art.palette, random)
+            : renderScene(art.kind, art.palette, random)}
+        </g>
+        {/* Stitch texture + soft vignette to tie it together. Both are
+            full-bleed rects, so they're skipped in cutout mode — they'd paint
+            a visible square over the photo. */}
+        {!cutout && (
+          <>
+            <rect
+              x="0"
+              y="0"
+              width={VIEW_W}
+              height={VIEW_H}
+              fill={`url(#${uid}-stitch)`}
+              opacity={0.26}
+              style={{ mixBlendMode: "overlay" }}
+            />
+            <rect
+              x="0"
+              y="0"
+              width={VIEW_W}
+              height={VIEW_H}
+              fill={`url(#${uid}-vignette)`}
+              style={{ mixBlendMode: "soft-light" }}
+            />
+          </>
+        )}
       </g>
     </svg>
   );

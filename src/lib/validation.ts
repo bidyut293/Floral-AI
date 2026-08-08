@@ -139,6 +139,35 @@ export const contactSchema = z.object({
 export const newsletterSchema = z.object({ email });
 
 // ---------------------------------------------------------------------------
+// Join & learn
+// ---------------------------------------------------------------------------
+
+export const applicationSchema = z.object({
+  track: z.enum(["work", "learn"]),
+  fullName: name,
+  email,
+  phone,
+  city: z.string().trim().max(80).optional().or(z.literal("")),
+  country: z.string().trim().min(2).max(60).default("India"),
+  optionSlug: z.string().trim().min(1, "Please choose one."),
+  skill: z.enum(["none", "beginner", "intermediate", "advanced"]),
+  availability: z.string().trim().max(120).optional().or(z.literal("")),
+  portfolioUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .optional()
+    .or(z.literal(""))
+    .refine(
+      (value) => !value || /^https?:\/\/.+\..+/.test(value),
+      "Please enter a full link starting with http:// or https://",
+    ),
+  message: z.string().trim().max(1500, "Please keep it under 1500 characters.").optional(),
+  // Honeypot — see contactSchema.
+  website: z.string().max(0, "Submission rejected.").optional().or(z.literal("")),
+});
+
+// ---------------------------------------------------------------------------
 
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
@@ -148,6 +177,7 @@ export type ShippingAddressInput = z.infer<typeof shippingAddressSchema>;
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 export type WholesaleInput = z.infer<typeof wholesaleSchema>;
 export type ContactInput = z.infer<typeof contactSchema>;
+export type ApplicationInput = z.infer<typeof applicationSchema>;
 
 /** Flattens a ZodError into the `{ field: [messages] }` shape forms expect. */
 export function fieldErrorsFrom(error: z.ZodError): Record<string, string[]> {
